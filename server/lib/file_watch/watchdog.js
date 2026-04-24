@@ -583,7 +583,7 @@ export function createWatchdog(options = {}) {
   let configReloadPending = true;
   const pendingChangedPaths = new Set();
   const directoryWatchers = new Map();
-  const handlerStates = new Map();
+  let handlerStates = new Map();
   const snapshotListeners = new Set();
 
   function cloneValue(value) {
@@ -1130,7 +1130,7 @@ export function createWatchdog(options = {}) {
   }
 
   async function initializeHandlers() {
-    handlerStates.clear();
+    const nextHandlerStates = new Map();
 
     for (const configuredHandler of configuredHandlers) {
       await configuredHandler.instance.onStart(
@@ -1139,8 +1139,10 @@ export function createWatchdog(options = {}) {
           getCurrentMatchingChanges(configuredHandler.compiledPatterns)
         )
       );
-      syncHandlerState(configuredHandler);
+      nextHandlerStates.set(configuredHandler.name, configuredHandler.instance.getState());
     }
+
+    handlerStates = nextHandlerStates;
   }
 
   async function notifyHandlers(changes) {
