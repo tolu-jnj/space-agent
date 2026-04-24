@@ -100,7 +100,7 @@ function createSessionCookieHeader(sessionToken) {
     HttpOnly: true,
     "Max-Age": Math.floor(SESSION_TTL_MS / 1000),
     Path: "/",
-    SameSite: "Strict"
+    SameSite: "Lax"
   });
 }
 
@@ -109,7 +109,7 @@ function createClearedSessionCookieHeader() {
     HttpOnly: true,
     "Max-Age": 0,
     Path: "/",
-    SameSite: "Strict"
+    SameSite: "Lax"
   });
 }
 
@@ -543,8 +543,8 @@ export function createAuthService(options = {}) {
     if (!session) {
       return createAnonymousUser({
         sessionToken,
-        shouldClearSessionCookie: true,
-        source: "invalid-session-cookie"
+        shouldClearSessionCookie: false,
+        source: "session-not-in-index"
       });
     }
 
